@@ -10,7 +10,7 @@ $source = Join-Path $Output 'CopyCat-VS-source.zip'
 $release = Join-Path $Output 'CopyCat-VS-Windows-x64.zip'
 # Explicit inputs: never package a local profile, audio file, cache or .git directory.
 $licenses = @('NOTICE.txt','licenses/CMUdict.txt','licenses/Whisper.txt','licenses/Higgs-Audio-2.txt','licenses/Meta-Llama-3.txt','licenses/Meta-Use-Policy.txt','licenses/OmniVoice-code.txt')
-$shared = $licenses + @('recording-script.txt')
+$shared = $licenses + @('recording-script.txt','recording-script-hi.txt')
 $icon = Join-Path $PSScriptRoot 'assets/copycat-vs.ico'
 $app = $shared + @('assets/copycat-vs.ico','pyproject.toml','uv.lock','app/index.html','app/app.js','app/voice.py','app/models.py','app/engine.py','app/server.py')
 function Write-Package([string]$path, [string[]]$files, [bool]$binary = $false) {

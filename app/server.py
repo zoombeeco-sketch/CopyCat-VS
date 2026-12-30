@@ -1,12 +1,14 @@
-"""CopyCat VS local English speech workspace."""
+"""CopyCat VS local speech workspace."""
 from contextlib import contextmanager
 from datetime import datetime
 import json
+import re
 from pathlib import Path
 import shutil
 import sys
 import tempfile
 import threading
+from typing import Literal
 from uuid import uuid4, UUID
 import webbrowser
 
@@ -19,8 +21,9 @@ import uvicorn
 
 from engine import synthesize
 from models import HOME
-from voice import RATE, GAP, PHONES, dictionary, features, passages, prepare, reference, select, transcribe, wav_bytes
+from voice import RATE, GAP, INVENTORIES, dictionary, features, passages, prepare, reference, select, transcribe, wav_bytes
 
+Language = Literal['en', 'hi']
 ROOT = Path(__file__).resolve().parent
 LIBRARY = HOME / 'profiles'
 TAKES = HOME / 'exports'
@@ -65,6 +68,11 @@ def recording_script():
     return FileResponse(ROOT.parent / 'recording-script.txt', media_type='text/plain; charset=utf-8')
 
 
+@app.get('/recording-script-hi.txt')
+def hindi_recording_script():
+    return FileResponse(ROOT.parent / 'recording-script-hi.txt', media_type='text/plain; charset=utf-8')
+
+
 @app.get('/app.js')
 def javascript():
     return FileResponse(ROOT / 'app.js', media_type='text/javascript')
@@ -107,15 +115,20 @@ def load(uid):
     path = LIBRARY / uid.hex / 'profile.json'
     if not path.exists():
         raise HTTPException(404, 'This profile no longer exists.')
-    return json.loads(path.read_text(encoding='utf-8'))
+    profile = json.loads(path.read_text(encoding='utf-8'))
+    profile.setdefault('language', 'en')  # Profiles created before 1.2.
+    profile['sound_count'] = len(INVENTORIES[profile['language']])
+    return profile
 
 
 def save(folder, profile):
+    language = profile['language']
     known = set()
     for clip in profile['clips']:
         if clip['enabled']:
-            known.update(features(clip['text'])[1])
-    profile['missing'] = sorted(PHONES - known)
+            known.update(features(clip['text'], language)[1])
+    profile['missing'] = sorted(INVENTORIES[language] - known)
+    profile['sound_count'] = len(INVENTORIES[language])
     tmp = folder / 'profile.tmp'
     tmp.write_text(json.dumps(profile, ensure_ascii=False), encoding='utf-8')
     tmp.replace(folder / 'profile.json')
@@ -126,7 +139,7 @@ def profiles():
     entries = []
     for path in LIBRARY.glob('*/profile.json'):
         profile = load(UUID(path.parent.name))
-        entries.append({'id': profile['id'], 'name': profile['name']})
+        entries.append({'id': profile['id'], 'name': profile['name'], 'language': profile['language']})
     return sorted(entries, key=lambda item: item['name'].lower())
 
 
@@ -144,11 +157,15 @@ def forget(uid: UUID):
 
 
 @app.post('/import')
-def ingest(audio: UploadFile, name: str = Form('', max_length=100), append: UUID | None = Form(None)):
+def ingest(audio: UploadFile, name: str = Form('', max_length=100), append: UUID | None = Form(None),
+           language: Language = Form('en')):
     global progress
     with operation('Reading recording'):
         uid = append or uuid4()
-        profile = load(uid) if append else {'id': uid.hex, 'name': name.strip(), 'duration': 0, 'clips': []}
+        profile = load(uid) if append else {'id': uid.hex, 'name': name.strip(), 'language': language,
+                                            'duration': 0, 'clips': []}
+        if profile['language'] != language:
+            raise ValueError('Use a new voice profile for recordings in another language.')
         if not profile['name']:
             raise ValueError('Enter a name for this voice.')
         folder = LIBRARY / uid.hex
@@ -168,8 +185,8 @@ def ingest(audio: UploadFile, name: str = Form('', max_length=100), append: UUID
                     continue
                 trim, pcm, quality = prepared
                 wav = wav_bytes(pcm)
-                text = transcribe(wav)
-                if not features(text)[0]:
+                text = transcribe(wav, language)
+                if not features(text, language)[0]:
                     continue
                 filename = uuid4().hex + '.wav'
                 (Path(temp) / filename).write_bytes(wav)
@@ -179,7 +196,7 @@ def ingest(audio: UploadFile, name: str = Form('', max_length=100), append: UUID
             if cancel.is_set():
                 raise HTTPException(409, 'Import stopped. Your library is unchanged.')
             if len(profile['clips']) == before:
-                raise ValueError('No clear English speech detected. Try a clean, single-speaker recording.')
+                raise ValueError('No clear speech detected. Check the recording language and use one speaker.')
             profile['duration'] += duration / RATE
             folder.mkdir(exist_ok=True)
             for file in Path(temp).glob('*.wav'):
@@ -224,12 +241,16 @@ def pronounce(word: str):
 class Script(BaseModel):
     uid: UUID
     text: str
+    language: Language = 'en'
 
 
 def match_script(script):
     if not script.text.strip():
-        raise HTTPException(422, 'Enter an English script.')
-    chosen = select(load(script.uid)['clips'], script.text)
+        raise HTTPException(422, 'Enter a speech script.')
+    if script.language == 'hi' and not re.search('[अ-ह]', script.text):
+        raise HTTPException(422, 'Enter Hindi in Devanagari, for example: नमस्ते।')
+    profile = load(script.uid)
+    chosen = select(profile['clips'], script.text, profile['language'], script.language)
     if not chosen:
         raise HTTPException(422, 'Enable at least one passage.')
     return chosen
@@ -250,7 +271,8 @@ def render(script: RenderScript):
     with operation('Generating speech locally on ' + DEVICE + '…'):
         chosen = match_script(script)
         audio = reference(LIBRARY / script.uid.hex, chosen)
-        wav = synthesize(script.text.strip(), script.speed, audio, ' '.join(c['text'] for c in chosen))
+        wav = synthesize(script.text.strip(), script.speed, audio, ' '.join(c['text'] for c in chosen),
+                         script.language)
         target = TAKES / datetime.now().strftime('CopyCat-%Y%m%d-%H%M%S-%f.wav')
         target.write_bytes(wav)
         return Response(wav, media_type='audio/wav')

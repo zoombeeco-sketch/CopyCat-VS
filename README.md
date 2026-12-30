@@ -4,7 +4,7 @@
 
 # CopyCat VS
 
-Turn a recording of your voice into English speech on a Windows PC. CopyCat VS builds a reusable voice profile from long recordings, lets you adjust the reading speed, and saves the result as a WAV file. Recording analysis and speech generation run locally.
+Turn a recording of your voice into English or Hindi speech on a Windows PC. CopyCat VS builds a reusable voice profile from long recordings, lets you adjust the reading speed, and saves the result as a WAV file. Recording analysis and speech generation run locally.
 
 **[Download CopyCat VS for Windows x64](https://github.com/zoombeeco-sketch/CopyCat-VS/releases/latest/download/CopyCat-VS-Windows-x64.zip)** · [Release notes](https://github.com/zoombeeco-sketch/CopyCat-VS/releases/latest) · [Model terms](NOTICE.txt)
 
@@ -12,7 +12,9 @@ Turn a recording of your voice into English speech on a Windows PC. CopyCat VS b
 
 ## Install on Windows
 
-You need a 64-bit Windows PC and an internet connection for the first launch. You don't need to install Python, Git, or a separate speech application. The ZIP contains the launcher, **not the models**. Setup downloads about 3.4 GB of speech models, plus Python and its dependencies. Allow additional disk space for the installed files and your recordings.
+You need a 64-bit Windows PC and an internet connection for the first launch. You don't need to install Python, Git, or a separate speech application. The ZIP contains the launcher, **not the models**. Setup downloads about 3.9 GB of speech models, plus Python and its dependencies. Allow additional disk space for the installed files and your recordings.
+
+**Updating from 1.1 or earlier?** Close the old launcher, extract the new Windows ZIP and run the new executable with the same data folder. The first launch downloads about 486 MB for Hindi transcription. Existing profiles open as English; no reimport is needed.
 
 1. Download **`CopyCat-VS-Windows-x64.zip`** using the link above. On the Releases page, choose this file under **Assets**, not **Source code**.
 2. Right-click the ZIP, choose **Extract All**, and open the extracted folder.
@@ -30,7 +32,7 @@ You need a 64-bit Windows PC and an internet connection for the first launch. Yo
 
 ## Create your first voice profile
 
-1. Under **Voice library**, enter a **Voice name**. If a profile is already open, click **New voice** first.
+1. Under **Voice library**, choose the **Recording language** spoken in your audio and enter a **Voice name**. If a profile is already open, click **New voice** first. Keep recordings in one language per profile.
 2. Drop a recording onto **Drop a recording or browse**, or click to select a file. WAV, MP3, M4A, and FLAC are supported.
 3. Click **Build voice profile**. The app scans the recording for usable speech and transcribes the passages. Longer files take more time. You don't need to trim the recording to 75 seconds.
 4. Open **Review & correct passages** to listen to individual clips. Correct any misheard words to match the audio exactly. For clips with noise, music, or a different speaker, uncheck **Use this clip**. Click **Save edits** before switching clips.
@@ -38,7 +40,10 @@ You need a 64-bit Windows PC and an internet connection for the first launch. Yo
 
 ### What should I record?
 
-**For best cloning results, record yourself reading the script aloud.** In **Voice library**, select **Open recording script**, or use [recording-script.txt](recording-script.txt) from the Windows ZIP. The story takes about three minutes and includes all 39 sound categories in the CMU Pronouncing Dictionary. You can copy or download the text without changing the script you want to generate.
+**For best cloning results, record yourself reading the script aloud.** Choose your recording language in **Voice library** and open its script. Both stories take about three minutes. You can copy or download either without changing the speech script.
+
+- [English recording script](recording-script.txt)
+- [हिन्दी में रिकॉर्डिंग के लिए कहानी](recording-script-hi.txt)
 
 Record with your phone or computer in a quiet room, then upload the saved audio. Tell the story as if you're talking to a friend. Keep your usual accent, maintain a steady microphone distance, and pause briefly between paragraphs. Use your own voice for the dialogue rather than imitating different characters.
 
@@ -46,19 +51,27 @@ No specific words are required. A clear, natural recording matters more than a p
 
 ### What the sound count means
 
-The profile estimates how many of 39 American English sound categories appear in the enabled transcripts. A score of **39/39** doesn't guarantee an exact voice match or perfect pronunciation. You can generate new words without recording every word in advance.
+English profiles use the 39 CMU American English sound categories. Hindi profiles estimate common consonants, vowels and nasalization from Devanagari spelling. Hindi spelling does not always predict pronunciation: an inherent vowel may be silent, and a transcript may omit a nukta. The count is a recording guide, not an acoustic test or a guarantee of voice similarity.
 
 CopyCat VS uses the full recording to find examples. For each script, it selects up to three matching passages totaling up to 15 seconds and passes them to OmniVoice. It doesn't train a new model. You can see which clips were chosen under **Matched references**.
 
+## Speak Hindi with an English or Hindi profile
+
+1. Select your existing English profile, or use **New voice → Recording language → Hindi** to import a Hindi recording.
+2. Set **Speech language** to **Hindi · हिन्दी**. Type or paste Devanagari, for example: **नमस्ते! आज सुबह मौसम बहुत अच्छा है।**
+3. Adjust the reading speed and choose **Generate speech**. You can also select English with a Hindi profile.
+
+Switching the speech language does not translate the text or change the profile. Write Hindi in Devanagari, not Romanized Hindi. Cross-language speech may change the accent or pronunciation. For the most consistent results, use clear recordings in the language you want to hear.
+
 ## Generate and save speech
 
-1. Select a profile in **Voice library**. Type or paste text into **English script**, or click **Try an example**.
+1. Select a profile in **Voice library** and choose **Speech language**. Type or paste your text into **Speech script**, or click **Try an example**.
 2. Adjust **Reading speed**. Start at **0.85×** for a relaxed pace, try **0.75×** for slower narration, or click **Normal · 1.00×** to reset. The slider ranges from 0.50× to 1.50×.
 3. Click **Generate speech**. The first generation may take longer while the model loads. Listen to the result in the audio player.
 4. To change the pace, move the slider and **generate again**. Reading speed changes the speech in the saved file, not the playback speed of an existing take.
 5. Click **Save WAV** to download a copy. Each generated take is also saved automatically in the local `exports` folder.
 
-**Fix a pronunciation:** Select a word in your script, open **Pronunciation helper**, type the word, and click **Look up**. Choose the pronunciation you want, then regenerate. For example, `read` can sound like *reed* (`[R IY1 D]`) or *red* (`[R EH1 D]`). If a name isn't listed, try spelling it the way it sounds.
+**Fix an English pronunciation:** Select a word in your script, open **Pronunciation helper**, type the word, and click **Look up**. Choose the pronunciation you want, then regenerate. For example, `read` can sound like *reed* (`[R IY1 D]`) or *red* (`[R EH1 D]`). If a name isn't listed, try spelling it the way it sounds.
 
 ## Find your files
 
@@ -100,4 +113,4 @@ The build uses the .NET Framework C# compiler and writes the launcher, Windows Z
 
 ## Credits and licenses
 
-CopyCat VS uses [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) for speech generation, [Whisper English](https://huggingface.co/Systran/faster-whisper-base.en) for transcription, and the CMU Pronouncing Dictionary for pronunciation lookup. OmniVoice's pretrained weights are licensed for **noncommercial use**. See [NOTICE.txt](NOTICE.txt) and the [included license texts](licenses/) for attribution and terms.
+CopyCat VS uses [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) for speech generation, [Whisper English](https://huggingface.co/Systran/faster-whisper-base.en) and [multilingual Whisper](https://huggingface.co/Systran/faster-whisper-small) for transcription, and the CMU Pronouncing Dictionary for English pronunciation lookup. OmniVoice's pretrained weights are licensed for **noncommercial use**. See [NOTICE.txt](NOTICE.txt) and the [included license texts](licenses/) for attribution and terms.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CopyCat VS · English speech</title>
+<title>CopyCat VS · English &amp; Hindi speech</title>
 <link rel="icon" href="/favicon.ico">
 <style>
 :root{--ink:#182f35;--muted:#596e72;--line:#d9e1de;--paper:#f3f5f1;--teal:#00695e;--mint:#dcf4e9;--coral:#ffb58f;font:15px/1.5 'Segoe UI',sans-serif;color:var(--ink);background:var(--paper)}
@@ -26,17 +26,20 @@ summary{cursor:pointer;color:var(--teal);font-weight:600}details{border-top:1px 
 #reader .help{margin-top:8px}
 #passage{overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;padding:22px clamp(16px,4vw,30px);font:clamp(18px,2.5vw,21px)/1.65 Georgia,serif;border-block:1px solid var(--line);background:#fcfdfb}
 #reader .actions{justify-content:space-between}
+#passage:lang(hi),textarea:lang(hi){font-family:"Nirmala UI","Noto Sans Devanagari",sans-serif;line-height:1.85}
+#languageHint{margin-top:6px}
 body:has(#reader[open]){overflow:hidden}
 </style>
 </head>
 <body>
 <header><div class="brand"><img width="38" height="38" src="/favicon.ico" alt="">CopyCat VS</div><span id="status" class="badge">Connecting locally</span></header>
 <main>
-<div class="intro"><h1>Your voice, in new words.</h1><p>Build a voice from a long recording, then turn an English script into speech.</p></div>
+<div class="intro"><h1>Your voice, in new words.</h1><p>Record in English or Hindi. Use the same voice to speak either language.</p></div>
 <div class="row" id="message" role="status" hidden><span id="notice"></span><button class="quiet" id="cancel" hidden>Stop import</button></div>
 <div class="grid">
 <section class="panel stack">
 <div class="row"><h2>Voice library</h2><span class="kicker">01 / Source</span></div>
+<label>Recording language<select id="sourceLanguage"><option value="en">English</option><option value="hi">Hindi · हिन्दी</option></select></label>
 <div id="guide">
 <strong id="guideTip">For best cloning results, record yourself reading this script aloud.</strong>
 <small id="guideSteps">Use your normal voice for about 3 minutes, then upload your recording below.</small>
@@ -45,7 +48,7 @@ body:has(#reader[open]){overflow:hidden}
 <div id="library" class="row" hidden><select id="profiles" aria-label="Voice profile"></select><button id="new" class="secondary">New voice</button></div>
 <div id="profile" class="stack" hidden>
 <div class="metrics"><div class="kicker">Recording analysis</div><div class="row"><div><strong id="duration"></strong><small>scanned</small></div><div><strong id="count"></strong><small>enabled</small></div><div><strong id="coverage"></strong><small>sounds</small></div></div><div class="track"><div id="bar"></div></div><p id="missing"></p></div>
-<p class="help">Sound coverage estimates American English phonemes from transcripts. It does not measure voice similarity.</p>
+<p class="help" id="coverageHelp"></p>
 <details id="review"><summary>Review &amp; correct passages</summary>
 <select id="clips" aria-label="Passage"></select><audio controls id="player" preload="none"></audio>
 <textarea id="transcript" aria-label="Passage transcript" rows="3"></textarea><div class="row"><label class="check"><input type="checkbox" id="enabled">Use this clip</label><button id="save" class="secondary">Save edits</button></div></details>
@@ -60,15 +63,17 @@ body:has(#reader[open]){overflow:hidden}
 <dialog id="reader" aria-labelledby="readerTitle">
 <div class="readerTop">
 <div class="row"><h2 id="readerTitle">Record yourself reading aloud</h2><form method="dialog"><button class="quiet">Close</button></form></div>
-<p class="help">Start recording on your phone or computer before you read. Speak naturally, keep the mic steady and pause between paragraphs. This story covers all 39 CMU English sounds. When you finish, save the audio and upload it to Voice library.</p>
+<p class="help">Start recording on your phone or computer before you read. Speak naturally, keep the mic steady and pause between paragraphs. When you finish, save the audio and upload it to Voice library.</p>
 </div>
 <div id="passage" role="region" aria-label="Read-aloud story" tabindex="0"></div>
 <div class="actions"><button id="copyStory">Copy script</button><a class="download" href="/recording-script.txt" download>Download TXT</a></div>
 </dialog>
 </section>
 <section class="panel stack">
-<div class="row"><h2>English script</h2><span class="kicker">02 / Speech</span></div>
-<textarea id="script" aria-label="English script" placeholder="Type or paste what you want the voice to say…"></textarea>
+<div class="row"><h2>Speech script</h2><span class="kicker">02 / Speech</span></div>
+<div><label>Speech language<select id="targetLanguage"><option value="en">English</option><option value="hi">Hindi · हिन्दी</option></select></label>
+<p class="help" id="languageHint"></p></div>
+<textarea id="script" aria-label="Speech script" aria-describedby="languageHint" placeholder="Type or paste what you want the voice to say…"></textarea>
 <div class="row"><small id="words">0 words</small><button class="quiet" id="example">Try an example</button></div>
 <div class="pace">
 <div class="row"><label for="speed">Reading speed</label><output id="pace" for="speed"></output></div>
@@ -76,13 +81,13 @@ body:has(#reader[open]){overflow:hidden}
 <div class="row"><small>Slower</small><button class="quiet" id="normalSpeed">Normal · 1.00×</button><small>Faster</small></div>
 <p class="help" id="paceHint">Generate again to hear the new pace. Playback stays unchanged.</p>
 </div>
-<details><summary>Pronunciation helper</summary><p class="help">Look up a word, then choose a pronunciation to insert at the cursor or replace selected text. For unfamiliar names, try spelling them as they sound.</p><form id="lookup" class="row"><input id="word" aria-label="Word to look up" placeholder="e.g. read" required><button class="secondary">Look up</button></form><div id="options" class="help"></div></details>
+<details id="pronunciation"><summary>Pronunciation helper</summary><p class="help">Look up a word, then choose a pronunciation to insert at the cursor or replace selected text. For unfamiliar names, try spelling them as they sound.</p><form id="lookup" class="row"><input id="word" aria-label="Word to look up" placeholder="e.g. read" required><button class="secondary">Look up</button></form><div id="options" class="help"></div></details>
 <div id="match" hidden></div>
 <p class="help">OmniVoice uses up to three matching passages (15 seconds total) from the whole profile. This is reference-based cloning, not model training.</p>
 <button class="wide" id="generate" disabled>Generate speech</button>
 <div id="result" hidden><div class="row"><strong>Generated speech · <span id="takeSpeed"></span></strong><a id="download" class="download" download="CopyCat-VS.wav">Save WAV</a></div><audio id="output" controls></audio><small>Also saved in your local CopyCat VS exports folder.</small></div>
 </section></div>
-<footer>Noncommercial use · OmniVoice by Han Zhu et al. · Whisper English · CMU Pronouncing Dictionary
+<footer>Noncommercial use · OmniVoice by Han Zhu et al. · Whisper · CMU Pronouncing Dictionary
 <details><summary>Model credits &amp; terms</summary>
 <p>Built with Higgs Materials licensed from Boson AI USA, Inc., Copyright Boson AI USA, Inc., All Rights Reserved and Meta Llama 3 licensed under the Meta Llama 3 Community License, Copyright Meta Platforms, Inc., All Right Reserved. Based on Meta Llama 3.</p>
 <p>OmniVoice weights are CC BY-NC. Only clone voices you have permission to use. The full agreements are in the included licenses folder.</p></details></footer>

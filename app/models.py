@@ -6,11 +6,17 @@ from urllib.request import Request, urlopen
 
 HOME = Path(os.getenv('COPYCAT_HOME') or Path(os.environ['LOCALAPPDATA']) / 'CopyCatVS')
 MODELS = HOME / 'models'
-WHISPER = MODELS / 'whisper-base.en'
+WHISPER = {'en': MODELS / 'whisper-base.en', 'hi': MODELS / 'whisper-small'}
 OMNI = MODELS / 'omnivoice'
 
 SOURCES = [
-    (WHISPER, 'Systran/faster-whisper-base.en', '3d3d5dee26484f91867d81cb899cfcf72b96be6c', {
+    (WHISPER['hi'], 'Systran/faster-whisper-small', '536b0662742c02347bc0e980a01041f333bce120', {
+        'config.json': (2370, 'b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828'),
+        'tokenizer.json': (2203239, 'fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab'),
+        'vocabulary.txt': (459861, '34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913'),
+        'model.bin': (483546902, '3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671'),
+    }),
+    (WHISPER['en'], 'Systran/faster-whisper-base.en', '3d3d5dee26484f91867d81cb899cfcf72b96be6c', {
         'config.json': (2227, 'f3bc3821e9fc76a27bae538e11ae5b677dcdd352b4600429ce7951d398569aeb'),
         'tokenizer.json': (2128466, '929c5252409436dce1b38a75d1abbcb5e132d170d8e324e4e04ed915fa2d22df'),
         'vocabulary.txt': (422309, 'ff77588746d3a2595d32ab5b69ffd7b95ce2441ac57533cb66fc3eb575a115cf'),

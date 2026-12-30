@@ -4,6 +4,7 @@ from functools import lru_cache
 from io import BytesIO
 from importlib.resources import files
 import re
+import unicodedata
 import wave
 
 import av
@@ -19,6 +20,11 @@ GAP = int(RATE * 0.15)
 BUDGET = RATE * 15
 DATA = files('cmudict') / 'data'
 PHONES = {row.split()[0] for row in (DATA / 'cmudict.phones').read_text().splitlines()}
+# Hindi coverage is an orthographic estimate, not a phonetic transcription.
+HINDI_VOWELS = 'अआइईउऊएऐओऔ'
+MATRAS = dict(zip('ािीुूेैोौ', HINDI_VOWELS[1:]))
+HINDI_CONSONANTS = set('कखगघचछजझटठडढणतथदधनपफबभमयरलवशसह') | {'ड़', 'ढ़', 'फ़', 'ज़'}
+INVENTORIES = {'en': PHONES, 'hi': HINDI_CONSONANTS.union(HINDI_VOWELS, {'ँ/ं'})}
 
 
 @lru_cache(maxsize=1)
@@ -32,21 +38,46 @@ def dictionary():
 
 
 @lru_cache(maxsize=1)
-def recognizer():
+def recognizer(language):
     from faster_whisper import WhisperModel
-    return WhisperModel(str(WHISPER),
+    return WhisperModel(str(WHISPER[language]),
                         device='cpu', compute_type='int8', cpu_threads=4, local_files_only=True)
 
 
-def transcribe(wav):
-    segments, _ = recognizer().transcribe(
-        BytesIO(wav), language='en', beam_size=1, temperature=0,
+def transcribe(wav, language):
+    segments, _ = recognizer(language).transcribe(
+        BytesIO(wav), language=language, beam_size=1, temperature=0,
         condition_on_previous_text=False, without_timestamps=True)
     return ' '.join(segment.text.strip() for segment in segments).strip()
 
 
-def features(text):
+def hindi_features(text):
+    # NFC makes precomposed and combining nukta spellings equivalent.
+    words = set(re.findall(r'[अ-ह][\u0900-\u0957ॢॣ]*', unicodedata.normalize('NFC', text)))
+    sounds, pairs = set(), set()
+    for word in words:
+        units = re.findall(r'[क-ह]़?|.', word)
+        phones = []
+        for i, unit in enumerate(units):
+            if unit in ('ं', 'ँ'):
+                phones.append('ँ/ं')
+            elif unit in MATRAS or unit in HINDI_VOWELS:
+                phones.append(MATRAS.get(unit, unit))
+            elif 'क' <= unit[0] <= 'ह':
+                consonant = unit if unit in HINDI_CONSONANTS else unit[0]
+                phones.append('श' if consonant == 'ष' else consonant)
+                # Estimate the inherent vowel only before another consonant.
+                if i + 1 < len(units) and 'क' <= units[i + 1][0] <= 'ह':
+                    phones.append('अ')
+        sounds.update(INVENTORIES['hi'].intersection(phones))
+        pairs.update(zip(phones, phones[1:]))
+    return words, sounds, pairs
+
+
+def features(text, language='en'):
     """Estimate sounds from spellings, respecting explicit OmniVoice CMU tags."""
+    if language == 'hi':
+        return hindi_features(text)
     lexicon = dictionary()
     words, sounds, pairs = set(), set(), set()
     for item in re.findall(r'\[[A-Z0-9 ]+\]|[a-z]+(?:\'[a-z]+)*', text.replace('’', "'"), re.I):
@@ -64,10 +95,10 @@ def features(text):
     return words, sounds, pairs
 
 
-def select(clips, script):
-    # Reward new sounds and transitions rather than three near-identical passages.
-    words, phones, pairs = features(script)
-    candidates = [(clip, features(clip['text'])) for clip in clips if clip['enabled']]
+def select(clips, script, source, target):
+    # Across languages, prioritize clean, varied references over word overlap.
+    words, phones, pairs = features(script, target) if source == target else (set(), set(), set())
+    candidates = [(clip, features(clip['text'], source)) for clip in clips if clip['enabled']]
     used_words, used_phones, used_pairs = set(), set(), set()
     chosen = []
     remaining = BUDGET

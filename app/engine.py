@@ -25,9 +25,9 @@ def load_engine():
     return model.eval()
 
 
-def synthesize(text, speed, reference, transcript):
+def synthesize(text, speed, reference, transcript, language):
     model = load_engine()
-    audio = model.generate(text=text, speed=speed, language='English',
+    audio = model.generate(text=text, speed=speed, language=language,
                            ref_audio=reference, ref_text=transcript,
                            num_step=32 if model.device.type == 'cuda' else 16)[0]
     if not audio.size or not np.isfinite(audio).all() or np.max(np.abs(audio)) < 1e-5:

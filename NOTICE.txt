@@ -1,4 +1,4 @@
-CopyCat VS | Local English speech
+CopyCat VS | Local English and Hindi speech
 
 This application uses the unmodified upstream OmniVoice inference library.
 The application is not a trained model. Model files are fetched separately
@@ -21,6 +21,7 @@ licenses/Meta-Llama-3.txt and licenses/Meta-Use-Policy.txt before use.
 
 Whisper by OpenAI, MIT license: licenses/Whisper.txt
 https://huggingface.co/Systran/faster-whisper-base.en
+https://huggingface.co/Systran/faster-whisper-small
 CMU Pronouncing Dictionary, Carnegie Mellon University: licenses/CMUdict.txt
 
 The Windows setup tool (uv), Python and dependency packages are downloaded

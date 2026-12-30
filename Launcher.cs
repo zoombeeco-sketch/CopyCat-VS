@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("CopyCat VS")]
 [assembly: AssemblyProduct("CopyCat VS")]
-[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 internal static class Launcher
 {
@@ -48,7 +48,7 @@ internal static class Launcher
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         using (var web = new WebClient())
         {
-            web.Headers[HttpRequestHeader.UserAgent] = "CopyCatVS/1.1";
+            web.Headers[HttpRequestHeader.UserAgent] = "CopyCatVS/1.2";
             web.DownloadFile(UvRelease, archive);
         }
         using (var file = File.OpenRead(archive))
@@ -74,7 +74,7 @@ internal static class Launcher
     static int Launch(string[] args)
     {
         Console.Title = "CopyCat VS";
-        Console.WriteLine("CopyCat VS  |  Local English speech\n");
+        Console.WriteLine("CopyCat VS  |  Local English and Hindi speech\n");
         Directory.CreateDirectory(Home);
         var package = ExtractApp();
         Directory.SetCurrentDirectory(package);
@@ -89,7 +89,7 @@ internal static class Launcher
         else if (Array.IndexOf(args, "--nvidia") >= 0) mode = "nvidia";
         else if (repair || (mode != "cpu" && mode != "nvidia"))
         {
-            Console.WriteLine("First setup downloads Python, dependencies and 3.4 GB of speech models.");
+            Console.WriteLine("First setup downloads Python, dependencies and 3.9 GB of speech models.");
             Console.WriteLine("Files stay on this computer: " + Home);
             Console.WriteLine("Noncommercial use only. Use your own voice or get permission first.");
             Console.WriteLine("Model terms and credits: " + Path.Combine(package, "NOTICE.txt"));

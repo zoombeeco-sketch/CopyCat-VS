@@ -2,7 +2,9 @@
 const $ = id => document.getElementById(id);
 let profile = null, online = false, busy = false, looking = 0, timer, resultUrl;
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const script = () => ({uid: profile?.id, text: $('script').value.trim()});
+const source = $('sourceLanguage'), target = $('targetLanguage');
+const languageName = {en: 'English', hi: 'Hindi'};
+const script = () => ({uid: profile?.id, text: $('script').value.trim(), language: target.value});
 
 async function api(path, method = 'GET', body) {
   const headers = {'X-CopyCat': '1'};
@@ -24,7 +26,7 @@ function notice(message, error = false) {
   if (error) $('message').scrollIntoView({block:'nearest'});
 }
 function buttons() {
-  $('generate').disabled = busy || !online || !profile?.clips.some(c => c.enabled) || !script().text;
+  $('generate').disabled = busy || !online || !profile?.clips.some(c => c.enabled) || !script().text || !$('script').validity.valid;
   $('build').disabled = busy;
 }
 async function status() {
@@ -62,10 +64,15 @@ function updateMatch() {
   const version = ++looking;
   clearTimeout(timer);
   const data = script();
+  const hindi = data.language === 'hi';
+  const wrongScript = data.text && (hindi ? !/[अ-ह]/.test(data.text) : /[अ-ह]/.test(data.text) && !/[a-z]/i.test(data.text));
+  const hint = hindi ? 'Enter Hindi in Devanagari, e.g. नमस्ते।' : 'Enter the words you want spoken in English.';
+  $('script').setCustomValidity(wrongScript ? hint : '');
+  $('languageHint').textContent = hint + (source.value !== target.value ? ' Cross-language speech can change the accent. Text is not translated.' : '');
   $('words').textContent = `${data.text ? data.text.split(/\s+/).length : 0} words`;
   $('match').hidden = true;
   buttons();
-  if (!profile || !data.text || !profile.clips.some(c => c.enabled)) return;
+  if (!profile || !data.text || wrongScript || !profile.clips.some(c => c.enabled)) return;
   timer = setTimeout(async () => {
     try {
       const info = await api('/match', 'POST', data);
@@ -96,6 +103,9 @@ function show(p, index = 0) {
     resultUrl = null;
     $('result').hidden = true;
   }
+  if (p) source.value = p.language;
+  source.disabled = !!p;
+  if (!$('script').value.trim() && p?.id !== profile?.id) target.value = source.value;
   profile = p;
   $('profiles').value = p?.id || '';
   $('profile').hidden = !p;
@@ -111,19 +121,37 @@ function show(p, index = 0) {
   if (p) {
     $('duration').textContent = clock(p.duration);
     $('count').textContent = `${p.clips.filter(c => c.enabled).length}/${p.clips.length}`;
-    $('coverage').textContent = `${39 - p.missing.length}/39`;
-    $('bar').style.width = `${100 * (39 - p.missing.length) / 39}%`;
-    $('missing').textContent = p.missing.length ? `Not yet found: ${p.missing.join(' · ')}` : 'All 39 CMU sound categories found in transcripts.';
+    $('transcript').lang = p.language;
+    const found = p.sound_count - p.missing.length;
+    $('coverage').textContent = `${found}/${p.sound_count}`;
+    $('bar').style.width = `${100 * found / p.sound_count}%`;
+    $('missing').textContent = p.missing.length ? `Not yet found: ${p.missing.join(' · ')}` : `All ${p.sound_count} categories found in transcripts.`;
+    $('coverageHelp').textContent = (p.language === 'hi'
+      ? 'Hindi coverage estimates common sounds from Devanagari spelling, including vowel signs and nasal marks.'
+      : 'English coverage estimates American English phonemes using CMU pronunciations.') + ' It does not measure voice similarity.';
     $('clips').replaceChildren(...p.clips.map((c,i) => new Option(`${i+1} · ${clock(c.start)} · ${c.enabled ? '' : 'Off · '}${c.text.slice(0,46)}`, i)));
     $('clips').selectedIndex = index;
     playClip();
   }
+  updateLanguage();
+}
+function updateLanguage() {
+  const hindi = target.value === 'hi';
+  $('script').lang = target.value;
+  $('script').placeholder = hindi ? 'यहाँ हिन्दी में लिखें या पेस्ट करें…' : 'Type or paste what you want the voice to say…';
+  $('pronunciation').hidden = hindi;
+  $('readScript').textContent = `Open ${languageName[source.value]} recording script →`;
   updateMatch();
 }
+source.onchange = () => {
+  if (!$('script').value.trim()) target.value = source.value;
+  updateLanguage();
+};
+target.onchange = updateLanguage;
 async function library(selected) {
   const list = await api('/profiles');
   $('library').hidden = !list.length;
-  $('profiles').replaceChildren(...list.map(p => new Option(p.name, p.id)));
+  $('profiles').replaceChildren(...list.map(p => new Option(`${p.name} · ${languageName[p.language]}`, p.id)));
   show(selected || (list.length ? await api('/profiles/' + list[0].id) : null));
 }
 $('new').onclick = () => { show(null); $('name').focus(); };
@@ -143,6 +171,7 @@ $('importer').onsubmit = event => {
   run('Opening recording…', async () => {
     const data = new FormData();
     data.set('audio', $('audio').files[0]);
+    data.set('language', source.value);
     if (profile) data.set('append', profile.id);
     else data.set('name', $('name').value);
     $('message').scrollIntoView({block:'nearest'});
@@ -160,11 +189,18 @@ $('save').onclick = () => run('Saving passage…', async () => {
 });
 const passage = $('passage');
 $('readScript').onclick = async () => {
-  if (!passage.textContent) {
+  const language = source.value;
+  if (passage.lang !== language) {
+    const file = language === 'hi' ? '/recording-script-hi.txt' : '/recording-script.txt';
     try {
-      const response = await fetch('/recording-script.txt');
+      const response = await fetch(file);
       if (!response.ok) throw new Error('Recording script unavailable.');
-      passage.textContent = (await response.text()).trim();
+      const story = await response.text();
+      if (source.value !== language) return;
+      passage.textContent = story.trim();
+      passage.lang = language;
+      $('reader').querySelector('a').href = file;
+      $('readerTitle').textContent = `Record yourself reading ${languageName[language]} aloud`;
     } catch {
       notice('Could not open the recording script. Check that CopyCat VS is running.', true);
       return;
@@ -185,7 +221,9 @@ $('copyStory').onclick = async () => {
   }
 };
 $('example').onclick = () => {
-  $('script').value = 'Good morning. Before we begin, take a moment to imagine the sound of rain on a quiet street.';
+  $('script').value = target.value === 'hi'
+    ? 'नमस्ते! आज सुबह मौसम बहुत अच्छा है। क्या आप मेरे साथ सैर पर चलेंगे?'
+    : 'Good morning. Before we begin, take a moment to imagine the sound of rain on a quiet street.';
   updateMatch();
 };
 $('script').oninput = updateMatch;
@@ -227,7 +265,7 @@ $('generate').onclick = () => run('Generating speech locally…', async () => {
   $('message').scrollIntoView({block:'nearest'});
   const rate = speed.valueAsNumber;
   const wav = await api('/render', 'POST', {...script(), speed: rate});
-  $('takeSpeed').textContent = rateLabel(rate);
+  $('takeSpeed').textContent = `${languageName[target.value]} · ${rateLabel(rate)}`;
   if (resultUrl) URL.revokeObjectURL(resultUrl);
   resultUrl = URL.createObjectURL(wav);
   $('output').src = $('download').href = resultUrl;
