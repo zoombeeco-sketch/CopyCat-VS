@@ -38,7 +38,7 @@ You need a 64-bit Windows PC and an internet connection for the first launch. Yo
 
 ### What should I record?
 
-Open **Recommended recording script** in **Voice library**, or use [recording-script.txt](recording-script.txt) from the Windows ZIP. The story takes about three minutes and includes all 39 sound categories in the CMU Pronouncing Dictionary. You can copy or download the text without changing the script you want to generate.
+**For best cloning results, record yourself reading the script aloud.** In **Voice library**, select **Open recording script**, or use [recording-script.txt](recording-script.txt) from the Windows ZIP. The story takes about three minutes and includes all 39 sound categories in the CMU Pronouncing Dictionary. You can copy or download the text without changing the script you want to generate.
 
 Record with your phone or computer in a quiet room, then upload the saved audio. Tell the story as if you're talking to a friend. Keep your usual accent, maintain a steady microphone distance, and pause briefly between paragraphs. Use your own voice for the dialogue rather than imitating different characters.
 

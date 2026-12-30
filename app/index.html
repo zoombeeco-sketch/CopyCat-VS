@@ -16,9 +16,9 @@ summary{cursor:pointer;color:var(--teal);font-weight:600}details{border-top:1px 
 .pace output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--teal)}
 #speed{display:block;accent-color:var(--teal);cursor:pointer;margin:6px 0 0;padding:0;height:26px}
 .pace button.quiet{font-size:13px}
-#guide{background:#f0f8f4;border-radius:12px;padding:12px 16px}
-#guide button{padding:0;white-space:normal;text-align:left}
-#guide small{display:block;margin-top:3px}
+#guide{background:#f0f8f4;border-radius:12px;padding:16px}
+#guide strong{display:block;line-height:1.4}
+#guide small{display:block;margin:6px 0 12px}
 #reader{width:min(720px,94vw);max-height:90dvh;border:0;padding:0;border-radius:18px;color:var(--ink)}
 #reader[open]{display:flex;flex-direction:column}
 #reader::backdrop{background:#0b202db3}
@@ -38,8 +38,9 @@ body:has(#reader[open]){overflow:hidden}
 <section class="panel stack">
 <div class="row"><h2>Voice library</h2><span class="kicker">01 / Source</span></div>
 <div id="guide">
-<button class="quiet" id="readScript" aria-haspopup="dialog">Recommended recording script →</button>
-<small>About 3 minutes · Covers all 39 CMU English sounds</small>
+<strong id="guideTip">For best cloning results, record yourself reading this script aloud.</strong>
+<small id="guideSteps">Use your normal voice for about 3 minutes, then upload your recording below.</small>
+<button class="secondary" id="readScript" aria-haspopup="dialog" aria-describedby="guideTip guideSteps">Open recording script →</button>
 </div>
 <div id="library" class="row" hidden><select id="profiles" aria-label="Voice profile"></select><button id="new" class="secondary">New voice</button></div>
 <div id="profile" class="stack" hidden>
@@ -58,8 +59,8 @@ body:has(#reader[open]){overflow:hidden}
 </form>
 <dialog id="reader" aria-labelledby="readerTitle">
 <div class="readerTop">
-<div class="row"><h2 id="readerTitle">Recommended recording script</h2><form method="dialog"><button class="quiet">Close</button></form></div>
-<p class="help">Start a recorder on your phone or computer. Read the story in your normal voice, as if telling a friend. Keep the mic steady and pause between paragraphs. Save the recording, then upload it to Voice library.</p>
+<div class="row"><h2 id="readerTitle">Record yourself reading aloud</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+<p class="help">Start recording on your phone or computer before you read. Speak naturally, keep the mic steady and pause between paragraphs. This story covers all 39 CMU English sounds. When you finish, save the audio and upload it to Voice library.</p>
 </div>
 <div id="passage" role="region" aria-label="Read-aloud story" tabindex="0"></div>
 <div class="actions"><button id="copyStory">Copy script</button><a class="download" href="/recording-script.txt" download>Download TXT</a></div>

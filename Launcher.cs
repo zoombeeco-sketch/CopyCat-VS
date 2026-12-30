@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("CopyCat VS")]
 [assembly: AssemblyProduct("CopyCat VS")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 
 internal static class Launcher
 {
