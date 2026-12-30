@@ -15,3 +15,8 @@
 !/pyproject.toml
 !/uv.lock
 !/README.md
+!/assets/
+/assets/*
+!/assets/copycat-vs.svg
+!/assets/copycat-vs.png
+!/assets/copycat-vs.ico

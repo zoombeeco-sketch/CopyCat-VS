@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/copycat-vs.png" width="144" height="144" alt="CopyCat VS: a cat wearing headphones with a sound wave across its face">
+</p>
+
 # CopyCat VS
 
 Turn a recording of your voice into English speech on a Windows PC. CopyCat VS builds a reusable voice profile from long recordings, lets you adjust the reading speed, and saves the result as a WAV file. Recording analysis and speech generation run locally.
