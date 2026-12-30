@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CopyCat VS · English speech</title>
+<link rel="icon" href="/favicon.ico">
 <style>
 :root{--ink:#182f35;--muted:#596e72;--line:#d9e1de;--paper:#f3f5f1;--teal:#00695e;--mint:#dcf4e9;--coral:#ffb58f;font:15px/1.5 'Segoe UI',sans-serif;color:var(--ink);background:var(--paper)}
-*{box-sizing:border-box}body,h1,h2,p{margin:0}main,header{width:min(1120px,93%);margin:auto}header,.row,.brand,.badge,.actions{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid var(--line)}.brand{font-weight:700;font-size:21px;letter-spacing:-.7px}.brand svg{background:var(--ink);color:var(--coral);border-radius:10px;padding:6px}.badge{font-weight:600;font-size:13px;color:var(--muted);gap:8px}.badge:before{content:'';width:8px;height:8px;border-radius:50%;background:#b57724}.badge.ready:before{background:#138461;box-shadow:0 0 0 4px #d4e9db}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}main,header{width:min(1120px,93%);margin:auto}header,.row,.brand,.badge,.actions{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{padding:22px 0;border-bottom:1px solid var(--line)}.brand{font-weight:700;font-size:21px;letter-spacing:-.7px}.badge{font-weight:600;font-size:13px;color:var(--muted);gap:8px}.badge:before{content:'';width:8px;height:8px;border-radius:50%;background:#b57724}.badge.ready:before{background:#138461;box-shadow:0 0 0 4px #d4e9db}
 .intro{padding:34px 0 26px}h1{font:normal clamp(33px,4vw,48px)/1.16 Georgia,serif;letter-spacing:-1.7px}.intro p{color:var(--muted);margin-top:9px}h2{font-size:19px;letter-spacing:-.35px}.grid{display:grid;grid-template-columns: minmax(315px, .92fr) minmax(370px,1.25fr);gap:22px;align-items:start}.panel{padding:24px;background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 5px 15px #112c2405;min-width:0}.kicker,small,.help,summary{font-size:13px}.kicker{color:var(--teal);font-weight:700;letter-spacing:1.3px;font-size:11px;text-transform:uppercase}small,.help{color:var(--muted)}.stack>*+*{margin-top:16px}label{font-size:14px;font-weight:600;display:block}input,select,textarea,button,a{font:inherit;color:inherit}input,select,textarea{padding:11px;border:1px solid #c8d4d0;border-radius:10px;width:100%;background:white}select{min-width:0}input,select{font-size:14px}label input{margin-top:6px}textarea{resize:vertical;display:block;line-height:1.65}#script{min-height:238px;background:#fcfdfb;font-size:17px;padding:16px}button,a.download{background:var(--teal);border:none;color:white;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}button.secondary,a.download{background:var(--mint);color:var(--teal)}button.quiet{background:transparent;padding:5px;color:var(--teal)}button.remove{color:#9d3926}button:hover,a.download:hover{filter:brightness(.92)}button:disabled{cursor:default;opacity:.48}.wide{width:100%}button:focus-visible,input:focus,textarea:focus,select:focus,summary:focus-visible{outline:3px solid #77cbc0;outline-offset:2px}
 .drop{position:relative;display:grid;text-align:center;justify-items:center;gap:5px;background:#f0f8f4;border:1px dashed #84b4a5;border-radius:14px;padding:24px 12px;color:var(--teal);overflow-wrap:anywhere}.drop input{position:absolute;width:100%;height:100%;opacity:0;cursor:pointer;inset:0;margin:0}.drop:focus-within,.drop:hover{background:var(--mint);border-color:var(--teal)}.drop small{font-weight:400}.drop strong{max-width:100%;min-width:0}.drop svg{margin-bottom:6px}.metrics{padding:18px;border-radius:14px;background:var(--ink);color:white}.metrics .kicker{color:var(--coral)}.metrics strong{font:normal 30px Georgia,serif;display:block}.metrics small{color:#d8e8e4}.metrics .row{margin:10px 0}.track{background:#476066;height:5px;border-radius:8px;overflow:hidden}.track div{background:var(--coral);height:100%}.metrics p{font-size:12px;color:#d8e8e4;margin-top:10px}
 summary{cursor:pointer;color:var(--teal);font-weight:600}details{border-top:1px solid var(--line);padding-top:15px}details>*+*{margin-top:12px}#match,#result{padding:14px 16px;border-radius:12px;background:#eef5f1;font-size:14px;overflow-wrap:anywhere}#match p{margin-top:6px}audio{display:block;width:100%;height:40px;margin-top:8px}#message{padding:13px 18px;border-radius:12px;background:var(--mint);margin-bottom:16px;overflow-wrap:anywhere}#message.error{background:#ffe9dc;color:#872917}#cancel{margin-left:auto}#options button{margin:4px 4px 0 0;white-space:normal}footer{padding:24px 0 36px;text-align:center;font-size:13px;color:var(--muted)}[hidden]{display:none!important}.check{display:flex;gap:8px;align-items:center}.check input{width:auto;margin:0;accent-color:var(--teal)}.actions{flex-wrap:wrap}.end{justify-content:flex-end}
@@ -15,16 +16,31 @@ summary{cursor:pointer;color:var(--teal);font-weight:600}details{border-top:1px 
 .pace output{font-variant-numeric:tabular-nums;font-weight:700;color:var(--teal)}
 #speed{display:block;accent-color:var(--teal);cursor:pointer;margin:6px 0 0;padding:0;height:26px}
 .pace button.quiet{font-size:13px}
+#guide{background:#f0f8f4;border-radius:12px;padding:12px 16px}
+#guide button{padding:0;white-space:normal;text-align:left}
+#guide small{display:block;margin-top:3px}
+#reader{width:min(720px,94vw);max-height:90dvh;border:0;padding:0;border-radius:18px;color:var(--ink)}
+#reader[open]{display:flex;flex-direction:column}
+#reader::backdrop{background:#0b202db3}
+#reader .readerTop,#reader .actions{padding:16px clamp(16px,4vw,30px)}
+#reader .help{margin-top:8px}
+#passage{overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;padding:22px clamp(16px,4vw,30px);font:clamp(18px,2.5vw,21px)/1.65 Georgia,serif;border-block:1px solid var(--line);background:#fcfdfb}
+#reader .actions{justify-content:space-between}
+body:has(#reader[open]){overflow:hidden}
 </style>
 </head>
 <body>
-<header><div class="brand"><svg width="38" height="38" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15L4 3l6 5a17 17 0 0 1 8 0l6-5 1 12c1 13-23 13-22 0Z"/><path d="M8 15v2m4-5v8m4-8v8m4-5v2"/></svg>CopyCat VS</div><span id="status" class="badge">Connecting locally</span></header>
+<header><div class="brand"><img width="38" height="38" src="/favicon.ico" alt="">CopyCat VS</div><span id="status" class="badge">Connecting locally</span></header>
 <main>
 <div class="intro"><h1>Your voice, in new words.</h1><p>Build a voice from a long recording, then turn an English script into speech.</p></div>
 <div class="row" id="message" role="status" hidden><span id="notice"></span><button class="quiet" id="cancel" hidden>Stop import</button></div>
 <div class="grid">
 <section class="panel stack">
 <div class="row"><h2>Voice library</h2><span class="kicker">01 / Source</span></div>
+<div id="guide">
+<button class="quiet" id="readScript" aria-haspopup="dialog">Recommended recording script →</button>
+<small>About 3 minutes · Covers all 39 CMU English sounds</small>
+</div>
 <div id="library" class="row" hidden><select id="profiles" aria-label="Voice profile"></select><button id="new" class="secondary">New voice</button></div>
 <div id="profile" class="stack" hidden>
 <div class="metrics"><div class="kicker">Recording analysis</div><div class="row"><div><strong id="duration"></strong><small>scanned</small></div><div><strong id="count"></strong><small>enabled</small></div><div><strong id="coverage"></strong><small>sounds</small></div></div><div class="track"><div id="bar"></div></div><p id="missing"></p></div>
@@ -40,7 +56,14 @@ summary{cursor:pointer;color:var(--teal);font-weight:600}details{border-top:1px 
 <p class="help">No 75-second cutoff. Use one speaker in a quiet room, without music. Only use your voice or one you have permission to clone.</p>
 <button class="wide" id="build">Build voice profile</button>
 </form>
-<details><summary>What should I record?</summary><p class="help">Start with 2–5 minutes of natural speech. Vary the words, keep the mic distance and speaking style consistent, and pause between sentences. Include difficult names and sounds. Try these lines:</p><p>“The quick brown fox jumps over the lazy dog. Joy chose a bright blue jacket. Think about those fresh peaches. Would you measure the warm water before we leave? Her young cousin sang a quiet tune near the old house.”</p></details>
+<dialog id="reader" aria-labelledby="readerTitle">
+<div class="readerTop">
+<div class="row"><h2 id="readerTitle">Recommended recording script</h2><form method="dialog"><button class="quiet">Close</button></form></div>
+<p class="help">Start a recorder on your phone or computer. Read the story in your normal voice, as if telling a friend. Keep the mic steady and pause between paragraphs. Save the recording, then upload it to Voice library.</p>
+</div>
+<div id="passage" role="region" aria-label="Read-aloud story" tabindex="0"></div>
+<div class="actions"><button id="copyStory">Copy script</button><a class="download" href="/recording-script.txt" download>Download TXT</a></div>
+</dialog>
 </section>
 <section class="panel stack">
 <div class="row"><h2>English script</h2><span class="kicker">02 / Speech</span></div>

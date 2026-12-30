@@ -36,7 +36,13 @@ You need a 64-bit Windows PC and an internet connection for the first launch. Yo
 4. Open **Review & correct passages** to listen to individual clips. Correct any misheard words to match the audio exactly. For clips with noise, music, or a different speaker, uncheck **Use this clip**. Click **Save edits** before switching clips.
 5. To expand the same profile, choose **Add recording**, select another file of the same speaker, and click **Add to this voice**.
 
-**Recording tip:** Start with 2–5 minutes of clear, natural English speech in a quiet room. Keep the microphone distance consistent and pause between sentences. Open **What should I record?** for a practice script.
+### What should I record?
+
+Open **Recommended recording script** in **Voice library**, or use [recording-script.txt](recording-script.txt) from the Windows ZIP. The story takes about three minutes and includes all 39 sound categories in the CMU Pronouncing Dictionary. You can copy or download the text without changing the script you want to generate.
+
+Record with your phone or computer in a quiet room, then upload the saved audio. Tell the story as if you're talking to a friend. Keep your usual accent, maintain a steady microphone distance, and pause briefly between paragraphs. Use your own voice for the dialogue rather than imitating different characters.
+
+No specific words are required. A clear, natural recording matters more than a perfect sound count. For names or technical terms you use often, record a few extra sentences containing them and choose **Add recording**.
 
 ### What the sound count means
 

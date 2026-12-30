@@ -158,6 +158,32 @@ $('save').onclick = () => run('Saving passage…', async () => {
   const i = $('clips').selectedIndex;
   show(await api(`/profiles/${profile.id}/${i}`, 'PUT', {text:$('transcript').value, enabled:$('enabled').checked}), i);
 });
+const passage = $('passage');
+$('readScript').onclick = async () => {
+  if (!passage.textContent) {
+    try {
+      const response = await fetch('/recording-script.txt');
+      if (!response.ok) throw new Error('Recording script unavailable.');
+      passage.textContent = (await response.text()).trim();
+    } catch {
+      notice('Could not open the recording script. Check that CopyCat VS is running.', true);
+      return;
+    }
+  }
+  $('copyStory').textContent = 'Copy script';
+  $('reader').showModal();
+  passage.scrollTop = 0;
+  passage.focus();
+};
+$('copyStory').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(passage.textContent);
+    $('copyStory').textContent = 'Copied';
+  } catch {
+    window.getSelection().selectAllChildren(passage);
+    $('copyStory').textContent = 'Press Ctrl+C';
+  }
+};
 $('example').onclick = () => {
   $('script').value = 'Good morning. Before we begin, take a moment to imagine the sound of rain on a quiet street.';
   updateMatch();

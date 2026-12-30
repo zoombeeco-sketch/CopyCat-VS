@@ -9,7 +9,7 @@ using System.Threading;
 
 [assembly: AssemblyTitle("CopyCat VS")]
 [assembly: AssemblyProduct("CopyCat VS")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 internal static class Launcher
 {
@@ -48,7 +48,7 @@ internal static class Launcher
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
         using (var web = new WebClient())
         {
-            web.Headers[HttpRequestHeader.UserAgent] = "CopyCatVS/1.0";
+            web.Headers[HttpRequestHeader.UserAgent] = "CopyCatVS/1.1";
             web.DownloadFile(UvRelease, archive);
         }
         using (var file = File.OpenRead(archive))

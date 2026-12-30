@@ -55,6 +55,16 @@ def home():
     return FileResponse(ROOT / 'index.html')
 
 
+@app.get('/favicon.ico')
+def icon():
+    return FileResponse(ROOT.parent / 'assets' / 'copycat-vs.ico', media_type='image/x-icon')
+
+
+@app.get('/recording-script.txt')
+def recording_script():
+    return FileResponse(ROOT.parent / 'recording-script.txt', media_type='text/plain; charset=utf-8')
+
+
 @app.get('/app.js')
 def javascript():
     return FileResponse(ROOT / 'app.js', media_type='text/javascript')

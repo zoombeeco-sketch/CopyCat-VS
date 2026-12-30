@@ -15,6 +15,7 @@
 !/pyproject.toml
 !/uv.lock
 !/README.md
+!/recording-script.txt
 !/assets/
 /assets/*
 !/assets/copycat-vs.svg
