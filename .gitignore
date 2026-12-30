@@ -1,0 +1,17 @@
+# Only source files belong in the public repository.
+/*
+!/.gitignore
+!/app/
+/app/*
+!/app/*.py
+!/app/app.js
+!/app/index.html
+!/licenses/
+/licenses/*
+!/licenses/*.txt
+!/NOTICE.txt
+!/Launcher.cs
+!/build.ps1
+!/pyproject.toml
+!/uv.lock
+!/README.md

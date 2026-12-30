@@ -1,0 +1,28 @@
+CopyCat VS | Local English speech
+
+This application uses the unmodified upstream OmniVoice inference library.
+The application is not a trained model. Model files are fetched separately
+from their publishers at setup, not distributed in this package.
+
+OmniVoice by Han Zhu et al., Xiaomi Corp. and contributors
+https://github.com/k2-fsa/OmniVoice (Apache License 2.0, licenses/OmniVoice-code.txt)
+https://huggingface.co/k2-fsa/OmniVoice (pretrained model: CC BY-NC)
+The model is for noncommercial use. Only use your own voice or one you have
+permission to clone. No impersonation, fraud, or deceptive use. Clearly identify
+synthetic speech when you share it. Review the original model card and terms.
+
+Built with Higgs Materials licensed from Boson AI USA, Inc., Copyright Boson AI USA, Inc., All Rights Reserved and Meta Llama 3 licensed under the Meta Llama 3 Community License, Copyright Meta Platforms, Inc., All Right Reserved. Based on Meta Llama 3.
+
+Meta Llama 3 is licensed under the Meta Llama 3 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+Boson Higgs Audio 2 is licensed under the Boson Community License, Copyright © Boson AI USA, Inc. All Rights Reserved.
+
+The included audio tokenizer terms apply. Review licenses/Higgs-Audio-2.txt,
+licenses/Meta-Llama-3.txt and licenses/Meta-Use-Policy.txt before use.
+
+Whisper by OpenAI, MIT license: licenses/Whisper.txt
+https://huggingface.co/Systran/faster-whisper-base.en
+CMU Pronouncing Dictionary, Carnegie Mellon University: licenses/CMUdict.txt
+
+The Windows setup tool (uv), Python and dependency packages are downloaded
+separately. Their respective licenses apply. The notices in licenses/ apply
+to the named components, not a grant of rights to anyone's voice.
